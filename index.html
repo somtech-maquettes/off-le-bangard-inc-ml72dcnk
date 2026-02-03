@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maquette</title>
+
+  <!-- Google Fonts selon le Design Brief -->
+  <link href="https://fonts.googleapis.com/css2?family=Quattrocento:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Leaflet CSS (pour cartes si nécessaire) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    /* Variables CSS de la charte graphique */
+    :root {
+      --color-primary-1: #000000;
+      --color-noir-profond: #000000;
+      --color-primary-2: #FFFFFF;
+      --color-blanc-pur: #FFFFFF;
+      --color-primary-3: #333333;
+      --color-gris-anthracite: #333333;
+      --color-secondary-1: #666666;
+      --color-gris-moyen: #666666;
+      --color-secondary-2: #F5F5F5;
+      --color-gris-perle-clair: #F5F5F5;
+    }
+
+    /* Custom scrollbar élégant */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #1a1a1a; }
+    ::-webkit-scrollbar-thumb { background: #333333; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #000000; }
+
+    /* Polices du Design Brief */
+    .font-display { font-family: 'Quattrocento', serif; }
+    .font-body { font-family: 'Quattrocento', sans-serif; }
+
+    /* Appliquer la police body par défaut */
+    body {
+      font-family: 'Quattrocento', sans-serif;
+      background-color: #111111;
+      color: #f5f5f5;
+    }
+
+    /* Animation de base pour les entrées */
+    @keyframes fade-in-up {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in-up {
+      animation: fade-in-up 0.5s ease-out forwards;
+      opacity: 0;
+    }
+
+    /* Animation de fade simple */
+    @keyframes fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .animate-fade-in {
+      animation: fade-in 0.3s ease-out forwards;
+    }
+
+    /* Animation scale */
+    @keyframes scale-in {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .animate-scale-in {
+      animation: scale-in 0.3s ease-out forwards;
+    }
+
+    /* Animation slide-in */
+    @keyframes slide-in-left {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(0); }
+    }
+    .animate-slide-in-left {
+      animation: slide-in-left 0.3s ease-out forwards;
+    }
+
+    /* Effet glassmorphism raffiné */
+    .glass-effect {
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Effet hover subtil */
+    .hover-lift {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .hover-lift:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Typographie élégante */
+    .heading-1 {
+      font-family: 'Quattrocento', serif;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    /* Boutons de luxe */
+    .btn-luxury {
+      background-color: #000000;
+      color: #FFFFFF;
+      border: 2px solid #000000;
+      transition: all 0.3s ease;
+    }
+    .btn-luxury:hover {
+      background-color: transparent;
+      color: #000000;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-luxury-outline {
+      background-color: transparent;
+      color: #000000;
+      border: 2px solid #000000;
+      transition: all 0.3s ease;
+    }
+    .btn-luxury-outline:hover {
+      background-color: #000000;
+      color: #FFFFFF;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Effet de grain subtil pour texture */
+    .grain-effect {
+      position: relative;
+    }
+    .grain-effect::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.02'/%3E%3C/svg%3E");
+      opacity: 0.03;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="bg-gray-900 min-h-screen">
+  <div id="root"></div>
+
+  <!-- CHARGEMENT SÉQUENTIEL DES CDN - NE PAS MODIFIER -->
+  <script>
+    (function() {
+      var scripts = [
+        'https://unpkg.com/react@18/umd/react.production.min.js',
+        'https://unpkg.com/react-dom@18/umd/react-dom.production.min.js',
+        'https://unpkg.com/prop-types@15/prop-types.min.js',
+        'https://unpkg.com/recharts@2.12.7/umd/Recharts.js',
+        'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+        'https://unpkg.com/@babel/standalone/babel.min.js'
+      ];
+      var index = 0;
+      function loadNext() {
+        if (index >= scripts.length) {
+          if (typeof Babel !== 'undefined' && Babel.transformScriptTags) {
+            Babel.transformScriptTags();
+          }
+          return;
+        }
+        var script = document.createElement('script');
+        script.src = scripts[index];
+        script.onload = function() { index++; loadNext(); };
+        script.onerror = function() { console.error('Erreur CDN: ' + scripts[index]); };
+        document.body.appendChild(script);
+      }
+      loadNext();
+    })();
+  </script>
+
+  <script type="text/babel">
+    // OBLIGATOIRE: Destructurer Recharts (NE PAS SUPPRIMER)
+    const { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, AreaChart, Area,
+            XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } = Recharts;
+
+    // ============================================================
+    // APPLICATION GESTION TRAITEUR - OFF LE BANGARD INC.
+    // Design élégant avec charte graphique classique
+    // ============================================================
+
+    // Données mockées pour le traiteur
+    const mockData = {
+      demandes: [
+        { id: 1, client: "Restaurant Laurier", type: "Soumission", date: "2024-12-20", statut: "En attente", convives: 150, budget: 4500, email: "info@laurier.ca" },
+        { id: 2, client: "Hôtel Château", type: "Commande", date: "2024-12-21", statut: "Confirmée", convives: 80, budget: 2400, email: "events@chateau.ca" },
+        { id: 3, client: "Bureau Desjardins", type: "Support", date: "2024-12-19", statut: "Urgent", convives: 200, budget: 6000, email: "corp@desjardins.ca" },
+        { id: 4, client: "Mariage Tremblay", type: "Soumission", date: "2024-12-22", statut: "En attente", convives: 100, budget: 3000, email: "jtremblay@gmail.com" },
+        { id: 5, client: "Conférence Tech", type: "Commande", date: "2024-12-23", statut: "Confirmée", convives: 250, budget: 7500, email: "org@techconf.ca" }
+      ],
+      clients: [
+        { id: 1, nom: "Restaurant Laurier", contact: "Marie Dubois", telephone: "(514) 555-0123", email: "info@laurier.ca", allergie: "Noix", preferences: "Menu végétarien", totalCommandes: 12, montantTotal: 54000 },
+        { id: 2, nom: "Hôtel Château", contact: "Pierre Gagnon", telephone: "(514) 555-0456", email: "events@chateau.ca", allergie: "Gluten", preferences: "Gastronomique", totalCommandes: 8, montantTotal: 38000 },
+        { id: 3, nom: "Bureau Desjardins", contact: "Sophie Lavoie", telephone: "(514) 555-0789", email: "corp@desjardins.ca", allergie: "Fruits de mer", preferences: "Buffet corporatif", totalCommandes: 25, montantTotal: 150000 },
+        { id: 4, nom: "Mariage Tremblay", contact: "Jean Tremblay", telephone: "(418) 555-0321", email: "jtremblay@gmail.com", allergie: "Lactose", preferences: "Menu raffiné", totalCommandes: 1, montantTotal: 3000 },
+        { id: 5, nom: "Conférence Tech", contact: "Luc Martin", telephone: "(514) 555-0654", email: "org@techconf.ca", allergie: "Aucune", preferences: "Stations interactives", totalCommandes: 6, montantTotal: 45000 }
+      ],
+      commandes: [
+        { id: 101, clientId: 1, client: "Restaurant Laurier", numero: "CMD-2024-101", date: "2024-12-28", evenement: "Réveillon corporatif", convives: 150, montant: 4500, statut: "En production", menu: "Menu gastronomique 5 services" },
+        { id: 102, clientId: 2, client: "Hôtel Château", numero: "CMD-2024-102", date: "2024-12-29", evenement: "Gala de charité", convives: 80, montant: 2400, statut: "Confirmée", menu: "Cocktail dînatoire premium" },
+        { id: 103, clientId: 3, client: "Bureau Desjardins", numero: "CMD-2024-103", date: "2024-12-27", evenement: "Party de Noël", convives: 200, montant: 6000, statut: "En préparation", menu: "Buffet festif complet" }
+      ],
+      recettes: [
+        { id: 1, nom: "Tartare de saumon", categorie: "Entrée", cout: 8.50, prixSuggere: 25.50, marge: 67, allergenes: ["Poisson", "Sésame"], temps: 15 },
+        { id: 2, nom: "Filet mignon Wellington", categorie: "Plat principal", cout: 22.00, prixSuggere: 66.00, marge: 67, allergenes: ["Gluten", "Œuf"], temps: 45 },
+        { id: 3, nom: "Risotto aux champignons", categorie: "Plat principal", cout: 12.00, prixSuggere: 36.00, marge: 67, allergenes: ["Lactose"], temps: 30 },
+        { id: 4, nom: "Tarte tatin", categorie: "Dessert", cout: 4.50, prixSuggere: 13.50, marge: 67, allergenes: ["Gluten", "Lactose"], temps: 40 }
+      ],
+      inventaire: [
+        { id: 1, produit: "Saumon frais", lot: "LOT-2024-456", quantite: 15, unite: "kg", dlc: "2024-12-25", fournisseur: "Poissonnerie Gaspésie", statut: "OK" },
+        { id: 2, produit: "Filet de bœuf", lot: "LOT-2024-789", quantite: 8, unite: "kg", dlc: "2024-12-24", fournisseur: "Boucherie Centrale", statut: "Attention" },
+        { id: 3, produit: "Champignons portobello", lot: "LOT-2024-123", quantite: 5, unite: "kg", dlc: "2024-12-23", fournisseur: "Maraîcher Local", statut: "Urgent" },
+        { id: 4, produit: "Crème 35%", lot: "LOT-2024-321", quantite: 20, unite: "L", dlc: "2024-12-28", fournisseur: "Laiterie St-Laurent", statut: "OK" }
+      ],
+      kpis: {
+        foodCost: 33,
+        tauxConversion: 78,
+        gaspillage: 2.3,
+        satisfaction: 4.8
+      },
+      ventes: [
+        { mois: "Juil", montant: 125000 },
+        { mois: "Août", montant: 142000 },
+        { mois: "Sept", montant: 168000 },
+        { mois: "Oct", montant: 195000 },
+        { mois: "Nov", montant: 210000 },
+        { mois: "Déc", montant: 245000 }
+      ]
+    };
+
+    function App() {
+      // État de navigation 5 NIVEAUX
+      const [view, setView] = React.useState({
+        screen: 'dashboard',
+        entityType: null,
+        entityId: null,
+        subEntityType: null,
+        subEntityId: null
+      });
+
+      // État pour l'onglet actif
+      const [activeTab, setActiveTab] = React.useState("dashboard");
+
+      // État pour les données
+      const [demandes, setDemandes] = React.useState(mockData.demandes);
+      const [clients, setClients] = React.useState(mockData.clients);
+      const [commandes, setCommandes] = React.useState(mockData.commandes);
+      const [recettes, setRecettes] = React.useState(mockData.recettes);
+      const [inventaire, setInventaire] = React.useState(mockData.inventaire);
+
+      // État pour les modals
+      const [showModal, setShowModal] = React.useState(false);
+      const [modalType, setModalType] = React.useState(null);
+      const [editingItem, setEditingItem] = React.useState(null);
+
+      // Fonctions de navigation 5 NIVEAUX
+      const goToDashboard = () => setView({ screen: 'dashboard', entityType: null, entityId: null, subEntityType: null, subEntityId: null });
+      const goToList = (type) => setView({ screen: 'list', entityType: type, entityId: null, subEntityType: null, subEntityId: null });
+      const goToDetail = (type, id) => setView({ screen: 'detail', entityType: type, entityId: id, subEntityType: null, subEntityId: null });
+      const goToSubList = (parentType, parentId, subType) => setView({ screen: 'sublist', entityType: parentType, entityId: parentId, subEntityType: subType, subEntityId: null });
+      const goToSubDetail = (parentType, parentId, subType, subId) => setView({ screen: 'subdetail', entityType: parentType, entityId: parentId, subEntityType: subType, subEntityId: subId });
+      const goToEdit = (type, id) => setView({ screen: 'edit', entityType: type, entityId: id, subEntityType: null, subEntityId: null });
+      const goToSubEdit = (parentType, parentId, subType, subId) => setView({ screen: 'subedit', entityType: parentType, entityId: parentId, subEntityType: subType, subEntityId: subId });
+
+      // Composants d'UI réutilisables
+      const BackButton = ({ onClick, label = "Retour" }) => (
+        <button
+          onClick={onClick}
+          className="flex items-center gap-2 text-[#666666] hover:text-gray-100 transition-colors mb-6 font-display"
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          {label}
+        </button>
+      );
+
+      const Breadcrumb = ({ items }) => (
+        <nav className="flex items-center gap-2 text-sm text-[#666666] mb-6 font-body">
+          {items.map((item, index) => (
+            <React.Fragment key={index}>
+              {index > 0 && <span>/</span>}
+              {item.onClick ? (
+                <button onClick={item.onClick} className="hover:text-gray-100 transition-colors">
+                  {item.label}
+                </button>
+              ) : (
+                <span className="text-gray-100 font-semibold">{item.label}</span>
+              )}
+            </React.Fragment>
+          ))}
+        </nav>
+      );
+
+      const Button = ({ children, onClick, variant = "primary", className = "", ...props }) => {
+        const baseClasses = "px-6 py-3 rounded-lg font-medium transition-all duration-300 font-display";
+        const variants = {
+          primary: "btn-luxury",
+          secondary: "btn-luxury-outline",
+          danger: "bg-red-600 text-white hover:bg-red-700"
+        };
+
+        return (
+          <button
+            onClick={onClick}
+            className={`${baseClasses} ${variants[variant]} ${className}`}
+            {...props}
+          >
+            {children}
+          </button>
+        );
+      };
+
+      const Card = ({ children, className = "", hover = false }) => (
+        <div className={`bg-gray-800 rounded-xl border border-gray-700 ${hover ? "hover-lift" : ""} ${className} grain-effect`}>
+          {children}
+        </div>
+      );
+
+      const Modal = ({ isOpen, onClose, title, children }) => {
+        if (!isOpen) return null;
+
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in">
+            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+            <div className="relative w-full max-w-2xl max-h-[90vh] overflow-auto bg-gray-800 rounded-2xl shadow-2xl animate-scale-in border border-gray-700">
+              <div className="sticky top-0 bg-gray-800 border-b border-gray-700 px-6 py-4 flex items-center justify-between">
+                <h2 className="text-2xl font-bold font-display text-gray-100">{title}</h2>
+                <button
+                  onClick={onClose}
+                  className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              <div className="p-6">
+                {children}
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      const StatCard = ({ title, value, change, icon }) => (
+        <Card className="p-6 hover-lift">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-[#666666] text-sm font-body">{title}</p>
+              <p className="text-3xl font-bold mt-2 font-display text-gray-100">{value}</p>
+              {change && (
+                <p className={`text-sm mt-2 flex items-center gap-1 ${change > 0 ? 'text-green-400' : 'text-red-400'}`}>
+                  {change > 0 ? '↑' : '↓'} {Math.abs(change)}%
+                </p>
+              )}
+            </div>
+            <div className="text-[#000000] bg-gray-100 p-3 rounded-lg">
+              {icon}
+            </div>
+          </div>
+        </Card>
+      );
+
+      // Dashboard Component
+      const Dashboard = () => (
+        <div className="space-y-8 animate-fade-in-up">
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h1 className="text-4xl font-bold font-display text-gray-100 mb-2">Tableau de bord</h1>
+              <p className="text-[#666666] font-body">Bienvenue sur votre plateforme de gestion traiteur</p>
+            </div>
+            <div className="flex items-center gap-4">
+              <img src="https://lebangard.com/favicon-512x512.png" alt="Off Le Bangard" className="h-12 w-12" />
+            </div>
+          </div>
+
+          {/* KPIs */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <StatCard
+              title="Food Cost"
+              value={`${mockData.kpis.foodCost}%`}
+              change={-2}
+              icon={<svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1.41 16.09V20h-2.67v-1.93c-1.71-.36-3.16-1.46-3.27-3.4h1.96c.1.93.66 1.64 2.08 1.64 1.51 0 2.1-.71 2.1-1.68 0-.96-.52-1.47-1.93-1.84l-1.53-.45c-1.98-.59-2.9-1.59-2.9-3.13 0-1.81 1.36-2.92 3.11-3.3V4h2.67v1.95c1.6.39 2.73 1.48 2.85 3.17h-1.96c-.11-.81-.6-1.42-1.69-1.42-1.07 0-1.78.59-1.78 1.52 0 .9.49 1.36 1.74 1.68l1.48.43c2.17.62 3.08 1.64 3.08 3.28 0 1.87-1.35 3.11-3.34 3.48z"/></svg>}
+            />
+            <StatCard
+              title="Taux conversion"
+              value={`${mockData.kpis.tauxConversion}%`}
+              change={5}
+              icon={<svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4zm2.5 2.1h-15V5h15v14.1zm0-16.1h-15c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>}
+            />
+            <StatCard
+              title="Gaspillage"
+              value={`${mockData.kpis.gaspillage}%`}
+              change={-15}
+              icon={<svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>}
+            />
+            <StatCard
+              title="Satisfaction"
+              value={`${mockData.kpis.satisfaction}/5`}
+              change={3}
+              icon={<svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>}
+            />
+          </div>
+
+          {/* Graphique des ventes */}
+          <Card className="p-6">
+            <h3 className="text-xl font-bold mb-6 font-display">Évolution des ventes</h3>
+            <ResponsiveContainer width="100%" height={300}>
+              <AreaChart data={mockData.ventes}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#333333" />
+                <XAxis dataKey="mois" stroke="#666666" />
+                <YAxis stroke="#666666" />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#1a1a1a',
+                    border: '1px solid #333333',
+                    borderRadius: '8px'
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="montant"
+                  stroke="#000000"
+                  fill="#000000"
+                  fillOpacity={0.1}
+                  strokeWidth={2}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </Card>
+
+          {/* Actions rapides */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <Card className="p-6 cursor-pointer hover-lift" onClick={() => { setActiveTab('demandes'); goToList('demande'); }}>
+              <h3 className="font-bold text-lg mb-2 font-display">Nouvelles demandes</h3>
+              <p className="text-3xl font-bold text-[#000000]">{demandes.filter(d => d.statut === 'En attente').length}</p>
+              <p className="text-sm text-[#666666] mt-2">À traiter aujourd'hui</p>
+            </Card>
+            <Card className="p-6 cursor-pointer hover-lift" onClick={() => { setActiveTab('production'); }}>
+              <h3 className="font-bold text-lg mb-2 font-display">Commandes en production</h3>
+              <p className="text-3xl font-bold text-[#000000]">{commandes.filter(c => c.statut === 'En production').length}</p>
+              <p className="text-sm text-[#666666] mt-2">Cette semaine</p>
+            </Card>
+            <Card className="p-6 cursor-pointer hover-lift" onClick={() => { setActiveTab('inventaire'); goToList('inventaire'); }}>
+              <h3 className="font-bold text-lg mb-2 font-display">Alertes inventaire</h3>
+              <p className="text-3xl font-bold text-red-600">{inventaire.filter(i => i.statut !== 'OK').length}</p>
+              <p className="text-sm text-[#666666] mt-2">Produits à vérifier</p>
+            </Card>
+          </div>
+        </div>
+      );
+
+      // Liste des demandes
+      const DemandesList = ({ onSelect }) => (
+        <div className="space-y-6 animate-fade-in">
+          <div className="flex items-center justify-between">
+            <h2 className="text-3xl font-bold font-display">Demandes & Courriels</h2>
+            <Button onClick={() => { setModalType('demande'); setShowModal(true); }}>
+              Nouvelle demande
+            </Button>
+          </div>
+
+          <Card>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-gray-700">
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Client</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Type</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Date</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Convives</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Budget</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Statut</th>
+                    <th className="px-6 py-4 text-right text-xs font-medium text-[#666666] uppercase tracking-wider">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-700">
+                  {demandes.map((demande) => (
+                    <tr
+                      key={demande.id}
+                      onClick={() => onSelect(demande.id)}
+                      className="hover:bg-gray-700/50 cursor-pointer transition-colors"
+                    >
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-100">{demande.client}</td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                          demande.type === 'Soumission' ? 'bg-blue-900 text-blue-200' :
+                          demande.type === 'Commande' ? 'bg-green-900 text-green-200' :
+                          'bg-yellow-900 text-yellow-200'
+                        }`}>
+                          {demande.type}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-100">{demande.date}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-100">{demande.convives}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-100">{demande.budget} $</td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                          demande.statut === 'Urgent' ? 'bg-red-900 text-red-200' :
+                          demande.statut === 'En attente' ? 'bg-gray-700 text-gray-300' :
+                          'bg-green-900 text-green-200'
+                        }`}>
+                          {demande.statut}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <button
+                          onClick={(e) => { e.stopPropagation(); setEditingItem(demande); setModalType('demande'); setShowModal(true); }}
+                          className="text-gray-100 hover:text-white"
+                        >
+                          Traiter
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        </div>
+      );
+
+      // Détail d'une demande
+      const DemandeDetail = ({ demandeId, onBack }) => {
+        const demande = demandes.find(d => d.id === demandeId);
+        const client = clients.find(c => c.nom === demande?.client);
+        if (!demande) return <div>Demande non trouvée</div>;
+
+        return (
+          <div className="space-y-6 animate-fade-in">
+            <BackButton onClick={onBack} label="Retour aux demandes" />
+
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-3xl font-bold font-display text-gray-100">{demande.client}</h1>
+                <p className="text-[#666666] mt-1">Demande #{demande.id} - {demande.type}</p>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="secondary" onClick={() => goToEdit('demande', demande.id)}>Modifier</Button>
+                <Button onClick={() => alert('Conversion en commande')}>Convertir en commande</Button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card className="p-6">
+                <h3 className="font-semibold mb-4 font-display">Détails de la demande</h3>
+                <dl className="space-y-3">
+                  <div>
+                    <dt className="text-sm text-[#666666]">Type</dt>
+                    <dd className="text-gray-100">{demande.type}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm text-[#666666]">Date de l'événement</dt>
+                    <dd className="text-gray-100">{demande.date}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm text-[#666666]">Nombre de convives</dt>
+                    <dd className="text-gray-100">{demande.convives} personnes</dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm text-[#666666]">Budget</dt>
+                    <dd className="text-gray-100">{demande.budget} $</dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm text-[#666666]">Statut</dt>
+                    <dd>
+                      <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                        demande.statut === 'Urgent' ? 'bg-red-900 text-red-200' :
+                        demande.statut === 'En attente' ? 'bg-gray-700 text-gray-300' :
+                        'bg-green-900 text-green-200'
+                      }`}>
+                        {demande.statut}
+                      </span>
+                    </dd>
+                  </div>
+                </dl>
+              </Card>
+
+              <Card className="p-6">
+                <h3 className="font-semibold mb-4 font-display">Information client</h3>
+                <dl className="space-y-3">
+                  <div>
+                    <dt className="text-sm text-[#666666]">Email</dt>
+                    <dd className="text-gray-100">{demande.email}</dd>
+                  </div>
+                  {client && (
+                    <>
+                      <div>
+                        <dt className="text-sm text-[#666666]">Contact</dt>
+                        <dd className="text-gray-100">{client.contact}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-sm text-[#666666]">Téléphone</dt>
+                        <dd className="text-gray-100">{client.telephone}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-sm text-[#666666]">Allergies</dt>
+                        <dd className="text-gray-100">{client.allergie}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-sm text-[#666666]">Préférences</dt>
+                        <dd className="text-gray-100">{client.preferences}</dd>
+                      </div>
+                    </>
+                  )}
+                </dl>
+              </Card>
+            </div>
+
+            <Card className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-semibold font-display">Historique des communications</h3>
+                <Button variant="secondary" size="sm">Ajouter une note</Button>
+              </div>
+              <div className="space-y-4">
+                <div className="border-l-4 border-[#000000] pl-4">
+                  <p className="text-sm text-[#666666]">Il y a 2 heures</p>
+                  <p className="text-gray-100">Email reçu avec demande de soumission</p>
+                </div>
+                <div className="border-l-4 border-gray-600 pl-4">
+                  <p className="text-sm text-[#666666]">Il y a 1 heure</p>
+                  <p className="text-gray-100">Demande classifiée automatiquement comme "Soumission"</p>
+                </div>
+              </div>
+            </Card>
+          </div>
+        );
+      };
+
+      // Liste des clients
+      const ClientsList = ({ onSelect }) => (
+        <div className="space-y-6 animate-fade-in">
+          <div className="flex items-center justify-between">
+            <h2 className="text-3xl font-bold font-display">Clients</h2>
+            <Button onClick={() => { setModalType('client'); setShowModal(true); }}>
+              Nouveau client
+            </Button>
+          </div>
+
+          <Card>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-gray-700">
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Nom</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Contact</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Email</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Téléphone</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Commandes</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Total</th>
+                    <th className="px-6 py-4 text-right text-xs font-medium text-[#666666] uppercase tracking-wider">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-700">
+                  {clients.map((client) => (
+                    <tr
+                      key={client.id}
+                      onClick={() => onSelect(client.id)}
+                      className="hover:bg-gray-700/50 cursor-pointer transition-colors"
+                    >
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-100 font-medium">{client.nom}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-100">{client.contact}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-100">{client.email}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-100">{client.telephone}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-100">{client.totalCommandes}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-100">{client.montantTotal.toLocaleString()} $</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <button
+                          onClick={(e) => { e.stopPropagation(); goToEdit('client', client.id); }}
+                          className="text-gray-100 hover:text-white"
+                        >
+                          Modifier
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        </div>
+      );
+
+      // Détail d'un client
+      const ClientDetail = ({ clientId, onBack }) => {
+        const client = clients.find(c => c.id === clientId);
+        if (!client) return <div>Client non trouvé</div>;
+
+        const clientCommandes = commandes.filter(c => c.clientId === clientId);
+
+        return (
+          <div className="space-y-6 animate-fade-in">
+            <BackButton onClick={onBack} label="Retour aux clients" />
+
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-3xl font-bold font-display text-gray-100">{client.nom}</h1>
+                <p className="text-[#666666] mt-1">{client.email}</p>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="secondary" onClick={() => goToEdit('client', client.id)}>Modifier</Button>
+                <Button onClick={() => alert('Nouvelle commande pour ce client')}>Nouvelle commande</Button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <Card className="p-6">
+                <h3 className="font-semibold mb-4 font-display">Informations de contact</h3>
+                <dl className="space-y-3">
+                  <div>
+                    <dt className="text-sm text-[#666666]">Contact principal</dt>
+                    <dd className="text-gray-100">{client.contact}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm text-[#666666]">Téléphone</dt>
+                    <dd className="text-gray-100">{client.telephone}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm text-[#666666]">Email</dt>
+                    <dd className="text-gray-100">{client.email}</dd>
+                  </div>
+                </dl>
+              </Card>
+
+              <Card className="p-6">
+                <h3 className="font-semibold mb-4 font-display">Préférences alimentaires</h3>
+                <dl className="space-y-3">
+                  <div>
+                    <dt className="text-sm text-[#666666]">Allergies</dt>
+                    <dd className="text-gray-100">{client.allergie}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm text-[#666666]">Préférences</dt>
+                    <dd className="text-gray-100">{client.preferences}</dd>
+                  </div>
+                </dl>
+              </Card>
+
+              <Card className="p-6">
+                <h3 className="font-semibold mb-4 font-display">Statistiques</h3>
+                <dl className="space-y-3">
+                  <div>
+                    <dt className="text-sm text-[#666666]">Nombre de commandes</dt>
+                    <dd className="text-2xl font-bold text-gray-100">{client.totalCommandes}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm text-[#666666]">Chiffre d'affaires total</dt>
+                    <dd className="text-2xl font-bold text-gray-100">{client.montantTotal.toLocaleString()} $</dd>
+                  </div>
+                </dl>
+              </Card>
+            </div>
+
+            <Card className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-semibold font-display">Commandes récentes</h3>
+                <button
+                  onClick={() => goToSubList('client', clientId, 'commande')}
+                  className="text-[#000000] hover:underline text-sm font-medium"
+                >
+                  Voir toutes les commandes →
+                </button>
+              </div>
+              {clientCommandes.length > 0 ? (
+                <div className="space-y-3">
+                  {clientCommandes.slice(0, 3).map((cmd) => (
+                    <div key={cmd.id} className="flex items-center justify-between py-3 border-b border-gray-700 last:border-0">
+                      <div>
+                        <p className="font-medium text-gray-100">{cmd.numero}</p>
+                        <p className="text-sm text-[#666666]">{cmd.date} - {cmd.evenement}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-medium text-gray-100">{cmd.montant} $</p>
+                        <p className="text-sm text-[#666666]">{cmd.statut}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-[#666666]">Aucune commande pour ce client</p>
+              )}
+            </Card>
+          </div>
+        );
+      };
+
+      // Sous-liste des commandes d'un client
+      const ClientCommandesList = ({ clientId, onBack, onSelect }) => {
+        const client = clients.find(c => c.id === clientId);
+        const clientCommandes = commandes.filter(c => c.clientId === clientId);
+
+        return (
+          <div className="space-y-6 animate-fade-in">
+            <Breadcrumb items={[
+              { label: "Clients", onClick: () => goToList('client') },
+              { label: client?.nom || "Client", onClick: () => goToDetail('client', clientId) },
+              { label: "Commandes" }
+            ]} />
+
+            <div className="flex items-center justify-between">
+              <h2 className="text-3xl font-bold font-display">Commandes de {client?.nom}</h2>
+              <Button onClick={() => alert('Nouvelle commande pour ce client')}>
+                Nouvelle commande
+              </Button>
+            </div>
+
+            <Card>
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b border-gray-700">
+                      <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Numéro</th>
+                      <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Date</th>
+                      <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Événement</th>
+                      <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Convives</th>
+                      <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Montant</th>
+                      <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Statut</th>
+                      <th className="px-6 py-4 text-right text-xs font-medium text-[#666666] uppercase tracking-wider">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-700">
+                    {clientCommandes.map((cmd) => (
+                      <tr
+                        key={cmd.id}
+                        onClick={() => onSelect(cmd.id)}
+                        className="hover:bg-gray-700/50 cursor-pointer transition-colors"
+                      >
+                        <td className="px-6 py-4 whitespace-nowrap text-gray-100 font-medium">{cmd.numero}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-gray-100">{cmd.date}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-gray-100">{cmd.evenement}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-gray-100">{cmd.convives}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-gray-100">{cmd.montant} $</td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                            cmd.statut === 'En production' ? 'bg-yellow-900 text-yellow-200' :
+                            cmd.statut === 'En préparation' ? 'bg-blue-900 text-blue-200' :
+                            'bg-green-900 text-green-200'
+                          }`}>
+                            {cmd.statut}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                          <button
+                            onClick={(e) => { e.stopPropagation(); }}
+                            className="text-gray-100 hover:text-white"
+                          >
+                            Voir
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+          </div>
+        );
+      };
+
+      // Détail d'une commande
+      const CommandeDetail = ({ commandeId, onBack, onEdit }) => {
+        const commande = commandes.find(c => c.id === commandeId);
+        if (!commande) return <div>Commande non trouvée</div>;
+
+        return (
+          <div className="space-y-6 animate-fade-in">
+            <BackButton onClick={onBack} label="Retour aux commandes" />
+
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-3xl font-bold font-display text-gray-100">{commande.numero}</h1>
+                <p className="text-[#666666] mt-1">{commande.evenement} - {commande.date}</p>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="secondary" onClick={onEdit}>Modifier</Button>
+                <Button onClick={() => alert('Imprimer la commande')}>Imprimer</Button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card className="p-6">
+                <h3 className="font-semibold mb-4 font-display">Détails de la commande</h3>
+                <dl className="space-y-3">
+                  <div>
+                    <dt className="text-sm text-[#666666]">Client</dt>
+                    <dd className="text-gray-100">{commande.client}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm text-[#666666]">Date de l'événement</dt>
+                    <dd className="text-gray-100">{commande.date}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm text-[#666666]">Type d'événement</dt>
+                    <dd className="text-gray-100">{commande.evenement}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm text-[#666666]">Nombre de convives</dt>
+                    <dd className="text-gray-100">{commande.convives} personnes</dd>
+                  </div>
+                </dl>
+              </Card>
+
+              <Card className="p-6">
+                <h3 className="font-semibold mb-4 font-display">Informations financières</h3>
+                <dl className="space-y-3">
+                  <div>
+                    <dt className="text-sm text-[#666666]">Menu sélectionné</dt>
+                    <dd className="text-gray-100">{commande.menu}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm text-[#666666]">Montant total</dt>
+                    <dd className="text-2xl font-bold text-gray-100">{commande.montant} $</dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm text-[#666666]">Statut</dt>
+                    <dd>
+                      <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                        commande.statut === 'En production' ? 'bg-yellow-900 text-yellow-200' :
+                        commande.statut === 'En préparation' ? 'bg-blue-900 text-blue-200' :
+                        'bg-green-900 text-green-200'
+                      }`}>
+                        {commande.statut}
+                      </span>
+                    </dd>
+                  </div>
+                </dl>
+              </Card>
+            </div>
+
+            <Card className="p-6">
+              <h3 className="font-semibold mb-4 font-display">Checklist de préparation</h3>
+              <div className="space-y-3">
+                <label className="flex items-center gap-3">
+                  <input type="checkbox" className="w-5 h-5 rounded" defaultChecked />
+                  <span className="text-gray-100">Menu confirmé avec le client</span>
+                </label>
+                <label className="flex items-center gap-3">
+                  <input type="checkbox" className="w-5 h-5 rounded" defaultChecked />
+                  <span className="text-gray-100">Commandes fournisseurs passées</span>
+                </label>
+                <label className="flex items-center gap-3">
+                  <input type="checkbox" className="w-5 h-5 rounded" />
+                  <span className="text-gray-100">Personnel assigné</span>
+                </label>
+                <label className="flex items-center gap-3">
+                  <input type="checkbox" className="w-5 h-5 rounded" />
+                  <span className="text-gray-100">Production planifiée</span>
+                </label>
+              </div>
+            </Card>
+          </div>
+        );
+      };
+
+      // Édition d'une commande
+      const CommandeEdit = ({ commandeId, onBack, onSave }) => {
+        const commande = commandes.find(c => c.id === commandeId);
+        const [formData, setFormData] = React.useState(commande || {});
+
+        if (!commande) return <div>Commande non trouvée</div>;
+
+        const handleSubmit = (e) => {
+          e.preventDefault();
+          // Sauvegarder les modifications
+          const index = commandes.findIndex(c => c.id === commandeId);
+          const newCommandes = [...commandes];
+          newCommandes[index] = formData;
+          setCommandes(newCommandes);
+          onSave();
+        };
+
+        return (
+          <div className="space-y-6 animate-fade-in">
+            <BackButton onClick={onBack} label="Retour à la commande" />
+
+            <div>
+              <h1 className="text-3xl font-bold font-display text-gray-100">Modifier la commande</h1>
+              <p className="text-[#666666] mt-1">{commande.numero}</p>
+            </div>
+
+            <Card className="p-6">
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-sm font-medium text-[#666666] mb-2">
+                      Client
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.client}
+                      onChange={(e) => setFormData({ ...formData, client: e.target.value })}
+                      className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#000000] focus:border-transparent"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-[#666666] mb-2">
+                      Date de l'événement
+                    </label>
+                    <input
+                      type="date"
+                      value={formData.date}
+                      onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                      className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#000000] focus:border-transparent"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-[#666666] mb-2">
+                      Type d'événement
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.evenement}
+                      onChange={(e) => setFormData({ ...formData, evenement: e.target.value })}
+                      className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#000000] focus:border-transparent"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-[#666666] mb-2">
+                      Nombre de convives
+                    </label>
+                    <input
+                      type="number"
+                      value={formData.convives}
+                      onChange={(e) => setFormData({ ...formData, convives: parseInt(e.target.value) })}
+                      className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#000000] focus:border-transparent"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-[#666666] mb-2">
+                      Menu
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.menu}
+                      onChange={(e) => setFormData({ ...formData, menu: e.target.value })}
+                      className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#000000] focus:border-transparent"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-[#666666] mb-2">
+                      Montant total
+                    </label>
+                    <input
+                      type="number"
+                      value={formData.montant}
+                      onChange={(e) => setFormData({ ...formData, montant: parseInt(e.target.value) })}
+                      className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#000000] focus:border-transparent"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-[#666666] mb-2">
+                      Statut
+                    </label>
+                    <select
+                      value={formData.statut}
+                      onChange={(e) => setFormData({ ...formData, statut: e.target.value })}
+                      className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#000000] focus:border-transparent"
+                    >
+                      <option value="Confirmée">Confirmée</option>
+                      <option value="En préparation">En préparation</option>
+                      <option value="En production">En production</option>
+                      <option value="Livrée">Livrée</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="flex gap-4 justify-end">
+                  <Button type="button" variant="secondary" onClick={onBack}>
+                    Annuler
+                  </Button>
+                  <Button type="submit">
+                    Enregistrer les modifications
+                  </Button>
+                </div>
+              </form>
+            </Card>
+          </div>
+        );
+      };
+
+      // Liste des recettes
+      const RecettesList = () => (
+        <div className="space-y-6 animate-fade-in">
+          <div className="flex items-center justify-between">
+            <h2 className="text-3xl font-bold font-display">Recettes & Production</h2>
+            <Button onClick={() => { setModalType('recette'); setShowModal(true); }}>
+              Nouvelle recette
+            </Button>
+          </div>
+
+          <Card>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-gray-700">
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Nom</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Catégorie</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Coût</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Prix suggéré</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Marge</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Allergènes</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Temps</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-700">
+                  {recettes.map((recette) => (
+                    <tr key={recette.id} className="hover:bg-gray-700/50 transition-colors">
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-100 font-medium">{recette.nom}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-100">{recette.categorie}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-100">{recette.cout} $</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-100">{recette.prixSuggere} $</td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <span className="text-green-400 font-medium">{recette.marge}%</span>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-100">
+                        {recette.allergenes.join(", ")}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-100">{recette.temps} min</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        </div>
+      );
+
+      // Liste de l'inventaire
+      const InventaireList = () => (
+        <div className="space-y-6 animate-fade-in">
+          <div className="flex items-center justify-between">
+            <h2 className="text-3xl font-bold font-display">Inventaire & Traçabilité</h2>
+            <Button onClick={() => { setModalType('inventaire'); setShowModal(true); }}>
+              Nouvelle entrée
+            </Button>
+          </div>
+
+          {/* Alertes */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {inventaire.filter(i => i.statut !== 'OK').map((item) => (
+              <Card key={item.id} className={`p-4 border-2 ${item.statut === 'Urgent' ? 'border-red-600' : 'border-yellow-600'}`}>
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h4 className="font-semibold text-gray-100">{item.produit}</h4>
+                    <p className="text-sm text-[#666666]">DLC: {item.dlc}</p>
+                    <p className="text-sm text-[#666666]">Lot: {item.lot}</p>
+                  </div>
+                  <span className={`px-2 py-1 text-xs font-semibold rounded-full ${
+                    item.statut === 'Urgent' ? 'bg-red-900 text-red-200' : 'bg-yellow-900 text-yellow-200'
+                  }`}>
+                    {item.statut}
+                  </span>
+                </div>
+              </Card>
+            ))}
+          </div>
+
+          <Card>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-gray-700">
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Produit</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">N° Lot</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Quantité</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">DLC</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Fournisseur</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#666666] uppercase tracking-wider">Statut</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-700">
+                  {inventaire.map((item) => (
+                    <tr key={item.id} className="hover:bg-gray-700/50 transition-colors">
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-100 font-medium">{item.produit}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-100">{item.lot}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-100">{item.quantite} {item.unite}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-100">{item.dlc}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-100">{item.fournisseur}</td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                          item.statut === 'OK' ? 'bg-green-900 text-green-200' :
+                          item.statut === 'Attention' ? 'bg-yellow-900 text-yellow-200' :
+                          'bg-red-900 text-red-200'
+                        }`}>
+                          {item.statut}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        </div>
+      );
+
+      return (
+        <div className="min-h-screen bg-gray-900 text-gray-100">
+          {/* Header */}
+          <header className="bg-gray-800 border-b border-gray-700">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex items-center justify-between h-16">
+                <div className="flex items-center gap-4">
+                  <img
+                    src="https://lebangard.com/favicon-512x512.png"
+                    alt="Off Le Bangard Inc."
+                    className="h-8 w-8"
+                    onError={(e) => { e.target.src = "https://lebangard.com/favicon-192x192.png"; }}
+                  />
+                  <h1 className="text-xl font-bold font-display">Gestion Traiteur</h1>
+                </div>
+                <nav className="hidden md:flex items-center gap-6">
+                  {[
+                    { id: 'dashboard', label: 'Tableau de bord', icon: '📊' },
+                    { id: 'demandes', label: 'Demandes', icon: '📧' },
+                    { id: 'clients', label: 'Clients', icon: '👥' },
+                    { id: 'production', label: 'Production', icon: '👨‍🍳' },
+                    { id: 'inventaire', label: 'Inventaire', icon: '📦' }
+                  ].map(tab => (
+                    <button
+                      key={tab.id}
+                      onClick={() => {
+                        setActiveTab(tab.id);
+                        if (tab.id === 'dashboard') {
+                          goToDashboard();
+                        } else {
+                          goToList(tab.id);
+                        }
+                      }}
+                      className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all font-body ${
+                        activeTab === tab.id
+                          ? 'bg-[#000000] text-white'
+                          : 'text-[#666666] hover:text-gray-100 hover:bg-gray-700'
+                      }`}
+                    >
+                      <span>{tab.icon}</span>
+                      <span>{tab.label}</span>
+                    </button>
+                  ))}
+                </nav>
+              </div>
+            </div>
+          </header>
+
+          {/* Main Content */}
+          <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            {/* Dashboard */}
+            {activeTab === 'dashboard' && view.screen === 'dashboard' && <Dashboard />}
+
+            {/* Demandes */}
+            {activeTab === 'demandes' && (
+              <>
+                {view.screen === 'list' && <DemandesList onSelect={(id) => goToDetail('demande', id)} />}
+                {view.screen === 'detail' && view.entityType === 'demande' && (
+                  <DemandeDetail demandeId={view.entityId} onBack={() => goToList('demande')} />
+                )}
+              </>
+            )}
+
+            {/* Clients */}
+            {activeTab === 'clients' && (
+              <>
+                {view.screen === 'list' && <ClientsList onSelect={(id) => goToDetail('client', id)} />}
+                {view.screen === 'detail' && view.entityType === 'client' && (
+                  <ClientDetail
+                    clientId={view.entityId}
+                    onBack={() => goToList('client')}
+                  />
+                )}
+                {view.screen === 'sublist' && view.subEntityType === 'commande' && (
+                  <ClientCommandesList
+                    clientId={view.entityId}
+                    onBack={() => goToDetail('client', view.entityId)}
+                    onSelect={(cmdId) => goToSubDetail('client', view.entityId, 'commande', cmdId)}
+                  />
+                )}
+                {view.screen === 'subdetail' && view.subEntityType === 'commande' && (
+                  <CommandeDetail
+                    commandeId={view.subEntityId}
+                    onBack={() => goToSubList('client', view.entityId, 'commande')}
+                    onEdit={() => goToSubEdit('client', view.entityId, 'commande', view.subEntityId)}
+                  />
+                )}
+                {view.screen === 'subedit' && view.subEntityType === 'commande' && (
+                  <CommandeEdit
+                    commandeId={view.subEntityId}
+                    onBack={() => goToSubDetail('client', view.entityId, 'commande', view.subEntityId)}
+                    onSave={() => goToSubDetail('client', view.entityId, 'commande', view.subEntityId)}
+                  />
+                )}
+                {view.screen === 'edit' && view.entityType === 'client' && (
+                  <div className="space-y-6 animate-fade-in">
+                    <BackButton onClick={() => goToDetail('client', view.entityId)} label="Retour au client" />
+                    <Card className="p-6">
+                      <h2 className="text-2xl font-bold mb-6 font-display">Modifier le client</h2>
+                      <form className="space-y-4">
+                        <input
+                          type="text"
+                          placeholder="Nom du client"
+                          className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#000000] focus:border-transparent"
+                        />
+                        <div className="flex gap-4">
+                          <Button type="button" variant="secondary" onClick={() => goToDetail('client', view.entityId)}>
+                            Annuler
+                          </Button>
+                          <Button type="submit">Enregistrer</Button>
+                        </div>
+                      </form>
+                    </Card>
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* Production */}
+            {activeTab === 'production' && (
+              <>
+                {view.screen === 'list' && <RecettesList />}
+              </>
+            )}
+
+            {/* Inventaire */}
+            {activeTab === 'inventaire' && (
+              <>
+                {view.screen === 'list' && <InventaireList />}
+              </>
+            )}
+          </main>
+
+          {/* Mobile Navigation */}
+          <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-gray-800 border-t border-gray-700">
+            <div className="grid grid-cols-5 gap-1 p-2">
+              {[
+                { id: 'dashboard', label: 'Accueil', icon: '🏠' },
+                { id: 'demandes', label: 'Demandes', icon: '📧' },
+                { id: 'clients', label: 'Clients', icon: '👥' },
+                { id: 'production', label: 'Prod.', icon: '👨‍🍳' },
+                { id: 'inventaire', label: 'Stock', icon: '📦' }
+              ].map(tab => (
+                <button
+                  key={tab.id}
+                  onClick={() => {
+                    setActiveTab(tab.id);
+                    if (tab.id === 'dashboard') {
+                      goToDashboard();
+                    } else {
+                      goToList(tab.id);
+                    }
+                  }}
+                  className={`flex flex-col items-center gap-1 p-2 rounded-lg transition-all text-xs ${
+                    activeTab === tab.id
+                      ? 'bg-[#000000] text-white'
+                      : 'text-[#666666]'
+                  }`}
+                >
+                  <span className="text-xl">{tab.icon}</span>
+                  <span>{tab.label}</span>
+                </button>
+              ))}
+            </div>
+          </nav>
+
+          {/* Modal */}
+          <Modal
+            isOpen={showModal}
+            onClose={() => setShowModal(false)}
+            title={modalType === 'demande' ? 'Nouvelle demande' : modalType === 'client' ? 'Nouveau client' : 'Nouveau'}
+          >
+            <form className="space-y-4">
+              {modalType === 'demande' && (
+                <>
+                  <input
+                    type="text"
+                    placeholder="Nom du client"
+                    className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#000000] focus:border-transparent"
+                  />
+                  <select className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#000000] focus:border-transparent">
+                    <option>Soumission</option>
+                    <option>Commande</option>
+                    <option>Support</option>
+                  </select>
+                  <input
+                    type="date"
+                    className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#000000] focus:border-transparent"
+                  />
+                  <input
+                    type="number"
+                    placeholder="Nombre de convives"
+                    className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#000000] focus:border-transparent"
+                  />
+                </>
+              )}
+              {modalType === 'client' && (
+                <>
+                  <input
+                    type="text"
+                    placeholder="Nom de l'entreprise"
+                    className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#000000] focus:border-transparent"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Nom du contact"
+                    className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#000000] focus:border-transparent"
+                  />
+                  <input
+                    type="email"
+                    placeholder="Email"
+                    className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#000000] focus:border-transparent"
+                  />
+                  <input
+                    type="tel"
+                    placeholder="Téléphone"
+                    className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#000000] focus:border-transparent"
+                  />
+                </>
+              )}
+              <div className="flex gap-4 pt-4">
+                <Button type="button" variant="secondary" onClick={() => setShowModal(false)}>
+                  Annuler
+                </Button>
+                <Button type="submit">
+                  Créer
+                </Button>
+              </div>
+            </form>
+          </Modal>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>

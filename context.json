@@ -1,0 +1,29 @@
+{
+  "job_id": "3fa203b9-eafa-4942-be23-a8dc32c55a0b",
+  "client_name": "Off - Le Bangard Inc.",
+  "created_at": "2026-02-03T20:41:26.083Z",
+  "design_direction": {
+    "id": "client-charte",
+    "name": "Charte Off - Le Bangard Inc.",
+    "palette": {
+      "accent": "[#000000]",
+      "bg": "bg-gray-900",
+      "surface": "bg-gray-800",
+      "text": "text-gray-100",
+      "muted": "[#666666]"
+    },
+    "fonts": {
+      "display": "Quattrocento",
+      "body": "Quattrocento",
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Quattrocento:wght@400;500;600;700&display=swap"
+    }
+  },
+  "user_responses": [
+    {
+      "question_id": "c336529c-88f5-4956-9780-9b484788a4be",
+      "value": null,
+      "is_default": false
+    }
+  ],
+  "modifications": []
+}

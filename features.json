@@ -1,0 +1,13 @@
+{
+  "features": [
+    { "libelle": "Tableau de bord principal avec indicateurs", "montant": 3500, "obligatoire": true },
+    { "libelle": "Gestion des demandes et courriels", "montant": 2800, "obligatoire": true },
+    { "libelle": "Gestion complète des clients (CRM)", "montant": 3200, "obligatoire": true },
+    { "libelle": "Soumissions et événements", "montant": 2500, "obligatoire": true },
+    { "libelle": "Production et gestion des recettes", "montant": 2200, "obligatoire": false },
+    { "libelle": "Inventaire et traçabilité HACCP", "montant": 3600, "obligatoire": false },
+    { "libelle": "Portail B2B clients", "montant": 2800, "obligatoire": false },
+    { "libelle": "Intégration QuickBooks", "montant": 1800, "obligatoire": false },
+    { "libelle": "Système d'horodateurs", "montant": 1600, "obligatoire": false }
+  ]
+}
